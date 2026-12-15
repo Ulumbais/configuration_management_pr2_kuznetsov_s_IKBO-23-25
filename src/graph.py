@@ -111,6 +111,7 @@ def get_install_order(graph, start):
     visit(start)
     return order
 
+
 def build_dependency_graph_with_constraints(
     package, repository, max_packages=50
 ):

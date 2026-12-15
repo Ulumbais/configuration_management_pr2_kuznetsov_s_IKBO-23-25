@@ -5,7 +5,6 @@ import os
 import subprocess
 
 
-
 def generate_plantuml(graph, constraints=None):
     """Преобразовать граф зависимостей в PlantUML."""
     constraints = constraints or {}
@@ -48,7 +47,6 @@ def generate_plantuml(graph, constraints=None):
     return "\n".join(lines)
 
 
-
 def save_plantuml(graph, output_path, constraints=None):
     """Сохранить описание графа в формате PlantUML."""
     path = Path(output_path)
@@ -59,7 +57,6 @@ def save_plantuml(graph, output_path, constraints=None):
     path.write_text(content, encoding="utf-8")
 
     return path
-
 
 
 def render_png(plantuml_path, jar_path):

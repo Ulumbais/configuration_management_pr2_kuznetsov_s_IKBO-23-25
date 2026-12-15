@@ -185,7 +185,6 @@ def get_plantuml_path():
     return path
 
 
-
 def show_visualization(package, repository, test_mode, ascii_tree):
     """Построить и визуализировать граф зависимостей."""
     constraints = {}
@@ -218,7 +217,6 @@ def show_visualization(package, repository, test_mode, ascii_tree):
     print(f"PlantUML: {path}")
     print(f"Изображение: {image}")
     open_image(image)
-
 
 
 def main():

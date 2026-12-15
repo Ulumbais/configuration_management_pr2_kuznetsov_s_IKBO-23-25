@@ -7,6 +7,7 @@ from urllib.request import urlopen
 import re
 HTTP_NOT_FOUND = 404
 
+
 def normalize_package_name(name):
     """Привести имя Python-пакета к стандартному виду."""
     return re.sub(r"[-_.]+", "-", name).lower()

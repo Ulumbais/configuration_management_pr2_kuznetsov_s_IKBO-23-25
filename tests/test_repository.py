@@ -88,7 +88,7 @@ class TestRepository(unittest.TestCase):
             result,
             ["markupsafe", "charset-normalizer", "some-package"],
         )
-    
+
     def test_extract_dependencies_with_versions(self):
         """Извлечь имена пакетов и ограничения версий."""
         dependencies = [
