@@ -13,6 +13,7 @@ from src.graph import (
     depth_first_search,
     parse_test_graph,
     build_dependency_graph,
+    build_dependency_graph_with_constraints,
     get_install_order,
 )
 
@@ -184,20 +185,31 @@ def get_plantuml_path():
     return path
 
 
+
 def show_visualization(package, repository, test_mode, ascii_tree):
     """Построить и визуализировать граф зависимостей."""
+    constraints = {}
+
     if test_mode:
         content = Path(repository).read_text(encoding="utf-8")
         graph = parse_test_graph(content)
     else:
         package = normalize_package_name(package)
-        graph = build_dependency_graph(package, repository)
+        graph, constraints = (
+            build_dependency_graph_with_constraints(
+                package, repository
+            )
+        )
 
     if ascii_tree:
-        print(generate_ascii_tree(graph, package))
+        print(generate_ascii_tree(graph, package, constraints))
 
     filename = f"{package.lower().replace('-', '_')}.puml"
-    path = save_plantuml(graph, Path("output") / filename)
+    path = save_plantuml(
+        graph,
+        Path("output") / filename,
+        constraints,
+    )
     image = render_png(
         path,
         get_plantuml_path(),
@@ -206,6 +218,7 @@ def show_visualization(package, repository, test_mode, ascii_tree):
     print(f"PlantUML: {path}")
     print(f"Изображение: {image}")
     open_image(image)
+
 
 
 def main():

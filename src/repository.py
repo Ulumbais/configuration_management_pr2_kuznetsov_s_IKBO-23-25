@@ -42,10 +42,35 @@ def extract_dependency_names(dependencies):
         if ";" in dependency:
             continue
 
-        match = re.match(r"^[A-Za-z0-9][A-Za-z0-9._-]*", dependency)
+        match = re.match(
+            r"^[A-Za-z0-9][A-Za-z0-9._-]*",
+            dependency,
+        )
 
         if match:
             name = normalize_package_name(match.group())
             names.append(name)
 
     return names
+
+
+def extract_dependencies(dependencies):
+    """Извлечь имена пакетов и ограничения их версий."""
+    result = []
+
+    for dependency in dependencies:
+        if ";" in dependency:
+            continue
+
+        match = re.match(
+            r"^([A-Za-z0-9][A-Za-z0-9._-]*)"
+            r"(?:\[[^\]]*\])?\s*(.*)$",
+            dependency,
+        )
+
+        if match:
+            name = normalize_package_name(match.group(1))
+            version = match.group(2).strip()
+            result.append((name, version))
+
+    return result

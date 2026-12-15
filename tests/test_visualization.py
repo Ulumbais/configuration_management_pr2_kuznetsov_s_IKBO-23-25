@@ -67,3 +67,15 @@ class TestVisualization(unittest.TestCase):
             ["java", "-jar", "plantuml.jar", "-tpng", "graph.puml"],
         )
         self.assertEqual(result, Path("graph.png"))
+
+    def test_generate_plantuml_with_versions(self):
+        """Проверить отображение ограничений версий."""
+        constraints = {
+            ("A", "B"): ">=2.1.1",
+            ("A", "C"): "<4",
+        }
+
+        result = generate_plantuml(self.graph, constraints)
+
+        self.assertIn("p0 --> p1 : >=2.1.1", result)
+        self.assertIn("p0 --> p2 : <4", result)

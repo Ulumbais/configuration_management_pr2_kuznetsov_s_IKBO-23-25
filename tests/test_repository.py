@@ -7,6 +7,7 @@ from src.repository import (
     fetch_package_metadata,
     get_direct_dependencies,
     extract_dependency_names,
+    extract_dependencies,
 )
 
 import io
@@ -86,4 +87,23 @@ class TestRepository(unittest.TestCase):
         self.assertEqual(
             result,
             ["markupsafe", "charset-normalizer", "some-package"],
+        )
+    
+    def test_extract_dependencies_with_versions(self):
+        """Извлечь имена пакетов и ограничения версий."""
+        dependencies = [
+            "MarkupSafe>=2.1.1",
+            "Werkzeug>=3.1.0",
+            "click>=8.1.3",
+        ]
+
+        result = extract_dependencies(dependencies)
+
+        self.assertEqual(
+            result,
+            [
+                ("markupsafe", ">=2.1.1"),
+                ("werkzeug", ">=3.1.0"),
+                ("click", ">=8.1.3"),
+            ],
         )

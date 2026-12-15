@@ -2,6 +2,7 @@
 
 from src.repository import (
     extract_dependency_names,
+    extract_dependencies,
     fetch_package_metadata,
     get_direct_dependencies,
     normalize_package_name,
@@ -109,3 +110,30 @@ def get_install_order(graph, start):
 
     visit(start)
     return order
+
+def build_dependency_graph_with_constraints(
+    package, repository, max_packages=50
+):
+    """Построить граф и сохранить ограничения версий связей."""
+    graph = {}
+    constraints = {}
+
+    def collect(name):
+        if name in graph:
+            return
+
+        if len(graph) >= max_packages:
+            raise ValueError("Превышен лимит пакетов в графе")
+
+        metadata = fetch_package_metadata(name, repository)
+        dependencies = get_direct_dependencies(metadata)
+        parsed = extract_dependencies(dependencies)
+
+        graph[name] = [dependency for dependency, _ in parsed]
+
+        for dependency, version in parsed:
+            constraints[(name, dependency)] = version
+            collect(dependency)
+
+    collect(normalize_package_name(package))
+    return graph, constraints

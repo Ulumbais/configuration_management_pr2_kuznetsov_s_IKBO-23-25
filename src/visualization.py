@@ -5,9 +5,13 @@ import os
 import subprocess
 
 
-def generate_plantuml(graph):
+
+def generate_plantuml(graph, constraints=None):
     """Преобразовать граф зависимостей в PlantUML."""
+    constraints = constraints or {}
+
     lines = ["@startuml", "left to right direction", "scale 4"]
+
     names = list(dict.fromkeys(
         list(graph) + [
             dependency
@@ -15,6 +19,7 @@ def generate_plantuml(graph):
             for dependency in dependencies
         ]
     ))
+
     identifiers = {
         name: f"p{index}"
         for index, name in enumerate(names)
@@ -28,24 +33,33 @@ def generate_plantuml(graph):
 
     for name, dependencies in graph.items():
         for dependency in dependencies:
-            lines.append(
-                f"{identifiers[name]} --> {identifiers[dependency]}"
+            version = constraints.get((name, dependency), "")
+            edge = (
+                f"{identifiers[name]} --> "
+                f"{identifiers[dependency]}"
             )
+
+            if version:
+                edge += f" : {version}"
+
+            lines.append(edge)
 
     lines.append("@enduml")
     return "\n".join(lines)
 
 
-def save_plantuml(graph, output_path):
+
+def save_plantuml(graph, output_path, constraints=None):
     """Сохранить описание графа в формате PlantUML."""
     path = Path(output_path)
 
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    content = generate_plantuml(graph)
+    content = generate_plantuml(graph, constraints)
     path.write_text(content, encoding="utf-8")
 
     return path
+
 
 
 def render_png(plantuml_path, jar_path):
@@ -72,8 +86,9 @@ def open_image(image_path):
     os.startfile(str(Path(image_path).resolve()))
 
 
-def generate_ascii_tree(graph, start):
-    """Построить текстовое дерево зависимостей."""
+def generate_ascii_tree(graph, start, constraints=None):
+    """Построить ASCII-дерево с ограничениями версий."""
+    constraints = constraints or {}
     lines = [start]
     visited = {start}
 
@@ -86,7 +101,15 @@ def generate_ascii_tree(graph, start):
             branch = "`-- " if last else "|-- "
             repeated = dependency in visited
 
-            label = dependency + (" (повтор)" if repeated else "")
+            version = constraints.get((package, dependency), "")
+            label = dependency
+
+            if version:
+                label += f" {version}"
+
+            if repeated:
+                label += " (повтор)"
+
             lines.append(prefix + branch + label)
 
             if not repeated:
